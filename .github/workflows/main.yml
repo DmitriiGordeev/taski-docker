@@ -153,3 +153,21 @@ jobs:
             sudo docker compose -f docker-compose.production.yml exec backend python manage.py migrate
             sudo docker compose -f docker-compose.production.yml exec backend python manage.py collectstatic --no-input
             sudo docker compose -f docker-compose.production.yml exec backend cp -r /app/collected_static/. /backend_static/static/
+
+
+  send_message:
+    runs-on: ubuntu-latest
+    needs: deploy
+    steps:
+      - name: Send notification via VK
+        run: |
+          curl -s -X POST https://api.vk.com/method/messages.send \
+            --data-urlencode "user_id=${{ secrets.VK_USER_ID }}" \
+            --data-urlencode "random_id=$RANDOM" \
+            --data-urlencode "message=✅ Деплой проекта Taski успешно выполнен!
+          
+          Автор: ${{ github.actor }}
+          Коммит: ${{ github.event.commits[0].message }}
+          Ссылка: https://github.com/${{ github.repository }}/commit/${{ github.sha }}" \
+            --data-urlencode "v=5.131" \
+            --data-urlencode "access_token=${{ secrets.VK_TOKEN }}"
